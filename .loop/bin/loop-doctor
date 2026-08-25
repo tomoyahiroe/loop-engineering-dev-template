@@ -313,5 +313,17 @@ else
   fi
 fi
 
+# 通知は opt-in なので、未登録は NG ではなく SKIP。
+# ただし「登録したつもりで動いていない」は静かな失敗なので、状態は必ず見せる。
+if [ "$(uname -s)" = "Darwin" ]; then
+  NOTIFY_STATUS="$("$BIN_DIR/loop-notify" --status 2>/dev/null | head -1)"
+  case "$NOTIFY_STATUS" in
+    有効:*) emit OK "通知エージェント" "${NOTIFY_STATUS#有効: } が読み込まれている" ;;
+    *)      emit SKIP "通知エージェント" "未登録。要るなら .loop/bin/loop-notify --install（macOS のみ）" ;;
+  esac
+else
+  emit SKIP "通知エージェント" "macOS 専用のため確認しない（uname=$(uname -s)）"
+fi
+
 [ "$FAILED" -eq 0 ] && exit 0
 exit 1

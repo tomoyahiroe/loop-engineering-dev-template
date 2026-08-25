@@ -355,9 +355,10 @@ EOF
   [ "$status" -eq 1 ]
   NG_COUNT="$(printf '%s\n' "$output" | grep -c '^NG')"
   [ "$NG_COUNT" -eq 1 ]
-  # claude CLI / claude 認証 / gh 認証 / ラベル の 4 件
+  # claude CLI / claude 認証 / gh 認証 / ラベル / 通知エージェント の 5 件
+  # （通知エージェントは opt-in なので、fixture では未登録 = SKIP になる）
   SKIP_COUNT="$(printf '%s\n' "$output" | grep -c '^SKIP')"
-  [ "$SKIP_COUNT" -eq 4 ]
+  [ "$SKIP_COUNT" -eq 5 ]
 }
 
 @test "config.toml が [project] を全く持たなくてもクラッシュしない" {

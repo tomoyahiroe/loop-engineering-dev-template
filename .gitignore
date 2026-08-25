@@ -2,6 +2,8 @@ node_modules/
 # コントロールプレーンが読む運用ログ。2 時間ごとに増えるので、
 # コミットに乗せると Maker の PR が無関係な差分で汚れる
 loops/events.jsonl
+# loop-notify がどこまで通知したかの位置。ホスト側の実行時状態
+loops/.notify-seen
 loops/.preview.pid
 loops/.preview.meta
 loops/runs/*.log

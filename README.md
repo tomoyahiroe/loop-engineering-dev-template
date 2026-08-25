@@ -162,6 +162,41 @@ diff <(sort .gitignore) <(sort "$D/.gitignore")
 
 状況を見るだけなら `/loop-status`。
 
+## 通知（macOS、opt-in）
+
+Verifier が PR を検証し終わったとき、PR ができたとき、ループが人間を
+待っているときに、macOS の通知センターに出せます。
+
+```bash
+.loop/bin/loop-notify --install     # 登録（= 有効化）
+.loop/bin/loop-notify --test        # 配線の確認
+.loop/bin/loop-notify --status      # 今どうなっているか
+.loop/bin/loop-notify --uninstall   # 解除
+```
+
+**必ずホストで実行してください。** ループはコンテナの中で動きますが、通知は
+ホストの GUI セッションからしか出せません。`--install` はホストの
+LaunchAgent を登録し、`loops/STATE.md` の記録行が増えたときに通知します。
+
+`terminal-notifier`（`brew install terminal-notifier`）が入っていれば、
+**通知をクリックすると該当の PR / Issue が開きます。** 無ければ `osascript` に
+フォールバックしますが、クリック先は指定できません。
+
+**夜中は鳴りません。** 既定では 06:00-23:30 の間だけ通知し、窓の外で起きたことは
+捨てずに持ち越して、次に窓へ入った最初の実行でまとめて出します（深夜 1 時に
+できた PR は朝 6 時に鳴る）。時間帯は `.loop/config.toml` で変えられます:
+
+```toml
+[notify]
+active_from = "06:00"
+active_until = "23:30"
+max_burst = 5          # 持ち越しがこれを超えたら 1 件にまとめる
+```
+
+**判定は通知の見出しに出ます**（`PR #13 の検証が終わりました — 修正要求`）。
+Verifier の判定文は自由文なので読み取りはヒューリスティックです。取り違えても
+気づけるよう、検証ログの 1 行目を通知本文にそのまま載せています。
+
 ## 最初は L1 から
 
 `.loop/config.toml` の `maturity` は**同梱の時点で `"L1"`** です。
