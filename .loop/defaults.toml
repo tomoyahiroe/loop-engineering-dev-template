@@ -92,6 +92,41 @@ lint = "echo 'project.lint が未設定です' && false"
 preview = ""
 preview_port = 3000
 
+[notify]
+# macOS の通知センターにループの節目（Verifier の判定、PR 作成、人間待ち）を出す。
+#
+# **有効/無効のスイッチはここに無い。** ループはコンテナの中で動いていて
+# 通知はホストから出すしかないので、有効化の操作は「ホストで LaunchAgent を
+# 登録すること」そのもの:
+#
+#   .loop/bin/loop-notify --install     登録（= 有効化）
+#   .loop/bin/loop-notify --uninstall   解除
+#   .loop/bin/loop-notify --status      今どちらか
+#
+# ここに enabled = true を置くと「true なのに通知が来ない（未登録）」という
+# 食い違いが必ず起きる。スイッチは 1 つだけにする。
+#
+# 通知のクリック先の元になる GitHub リポジトリ URL。
+# 空ならホストの `git remote get-url origin` から組み立てる
+repo_url = ""
+# 取りこぼし用の定期チェック間隔（秒。最小 30）。STATE.md の変更は plist の
+# WatchPaths が即座に拾うが、**コンテナ内の書き込みがホストの FSEvents に
+# 必ず伝わる保証がない**ため、保険として定期実行も併用する
+interval_seconds = 120
+
+# 通知を出してよい時間帯（HH:MM）。ループは夜中も 2 時間おきに発火するので、
+# 既定では夜間を外す。
+#
+# **窓の外で起きたことは捨てない。** 通知位置を進めずに持ち越し、次に窓へ
+# 入った最初の実行でまとめて出す（既定なら深夜 1 時にできた PR は朝 6 時に鳴る）。
+# active_from > active_until と書けば日をまたぐ窓（例 22:00-02:00）になる。
+active_from = "06:00"
+active_until = "23:30"
+
+# 持ち越しが多いときに 1 件へまとめる閾値。朝いちで通知センターが
+# 埋まるのを防ぐ。これを超えた場合は「N 件たまっています」の 1 通になる
+max_burst = 5
+
 [mtg]
 # VOICEVOX による読み上げ（opt-in）
 voice = false
